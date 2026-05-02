@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HashBoost — Hashtag Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:linear-gradient(135deg,#0f0f1a 0%,#1a1a2e 50%,#16213e 100%);color:#e2e8f0;min-height:100vh;-webkit-font-smoothing:antialiased;padding:40px 20px}
+.container{max-width:800px;margin:0 auto}
+.logo{text-align:center;margin-bottom:40px}
+.logo h1{font-size:36px;font-weight:800;letter-spacing:-1px}
+.logo h1 span{background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo p{font-size:14px;color:#64748b;margin-top:6px}
+
+.input-section{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:28px;margin-bottom:28px;backdrop-filter:blur(8px)}
+.input-row{display:flex;gap:10px;margin-bottom:16px}
+.input-row input{flex:1;padding:16px 20px;border-radius:12px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:15px;outline:none;transition:border-color .2s}
+.input-row input:focus{border-color:#667eea}
+.input-row input::placeholder{color:#475569}
+.btn-generate{padding:16px 32px;border-radius:12px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(102,126,234,.3);white-space:nowrap}
+.btn-generate:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(102,126,234,.4)}
+.options{display:flex;gap:10px;flex-wrap:wrap}
+.opt-btn{padding:8px 18px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#94a3b8;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.opt-btn.active{background:rgba(102,126,234,.15);border-color:#667eea;color:#a5b4fc}
+.opt-btn:hover:not(.active){border-color:#667eea40}
+
+.results{display:none}
+.results.show{display:block}
+
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+.stat{padding:16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);text-align:center}
+.stat .num{font-size:24px;font-weight:800;background:linear-gradient(135deg,#667eea,#f093fb);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat .lbl{font-size:10px;color:#64748b;letter-spacing:1px;text-transform:uppercase;margin-top:4px;font-weight:600}
+
+.group{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;margin-bottom:16px;backdrop-filter:blur(4px)}
+.group-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.group-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.group-title .dot{width:10px;height:10px;border-radius:50%}
+.group-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:8px;letter-spacing:1px}
+.btn-copy{padding:7px 16px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#94a3b8;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.btn-copy:hover{background:rgba(102,126,234,.1);border-color:#667eea;color:#a5b4fc}
+.btn-copy.copied{background:rgba(16,185,129,.15);border-color:#10b981;color:#10b981}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;user-select:none}
+.tag:hover{transform:scale(1.05)}
+.tag.selected{outline:2px solid #667eea;outline-offset:1px}
+.tag.pop{background:rgba(239,68,68,.12);color:#fca5a5}
+.tag.med{background:rgba(251,191,36,.1);color:#fcd34d}
+.tag.niche{background:rgba(52,211,153,.1);color:#6ee7b7}
+
+.copy-all{text-align:center;margin-top:20px}
+.btn-copy-all{padding:14px 40px;border-radius:12px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(102,126,234,.2)}
+.btn-copy-all:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(102,126,234,.35)}
+.btn-copy-all.copied{background:linear-gradient(135deg,#10b981,#34d399)}
+
+.tip{margin-top:20px;padding:16px 20px;border-radius:12px;background:rgba(102,126,234,.06);border:1px solid rgba(102,126,234,.12);font-size:12px;color:#94a3b8;line-height:1.7}
+.tip strong{color:#a5b4fc}
+
+.footer{text-align:center;margin-top:40px;font-size:11px;color:#334155;letter-spacing:1px}
+
+@media(max-width:600px){.input-row{flex-direction:column}.stats-bar{grid-template-columns:repeat(2,1fr)}.options{justify-content:center}}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo">
+    <h1>Hash<span>Boost</span></h1>
+    <p>Generate high-performing hashtags for any niche in seconds</p>
+  </div>
+
+  <div class="input-section">
+    <div class="input-row">
+      <input type="text" id="topicInput" placeholder="Enter your topic (e.g. fitness, travel, food photography...)" onkeydown="if(event.key==='Enter')generate()">
+      <button class="btn-generate" onclick="generate()">Generate ✨</button>
+    </div>
+    <div class="options">
+      <button class="opt-btn active" data-platform="instagram" onclick="selectPlatform(this)">📸 Instagram</button>
+      <button class="opt-btn" data-platform="tiktok" onclick="selectPlatform(this)">🎵 TikTok</button>
+      <button class="opt-btn" data-platform="twitter" onclick="selectPlatform(this)">𝕏 Twitter</button>
+      <button class="opt-btn" data-platform="youtube" onclick="selectPlatform(this)">▶️ YouTube</button>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="stats-bar" id="statsBar"></div>
+    <div id="hashGroups"></div>
+    <div class="copy-all">
+      <button class="btn-copy-all" id="btnCopyAll" onclick="copyAll()">📋 Copy All Hashtags</button>
+    </div>
+    <div class="tip" id="tip"></div>
+  </div>
+
+  <div class="footer">HashBoost — Tool by Luca Cantale · © 2023</div>
+</div>
+
+<script>
+const HASHTAG_DB = {
+  fitness: {
+    popular: ["#fitness","#fitnessmotivation","#gym","#workout","#fit","#motivation","#bodybuilding","#training","#health","#fitfam"],
+    medium: ["#gymlife","#fitnessjourney","#personaltrainer","#fitlife","#muscle","#gains","#healthylifestyle","#exercise","#strengthtraining","#cardio"],
+    niche: ["#homeworkout","#functionalfitness","#calisthenics","#powerlifting","#fitnessover40","#girlswholift","#legday","#mealprep","#macros","#preworkout"]
+  },
+  travel: {
+    popular: ["#travel","#travelgram","#instatravel","#wanderlust","#vacation","#explore","#adventure","#travelphotography","#trip","#holiday"],
+    medium: ["#traveltheworld","#travelblogger","#globetrotter","#backpacking","#luxurytravel","#roadtrip","#solotravel","#traveladdict","#beautifuldestinations","#exploremore"],
+    niche: ["#sustainabletravel","#hiddengems","#offthebeatenpath","#digitalnomad","#traveltips","#budgettravel","#eurotrip","#vanlife","#travelcouple","#slowtravel"]
+  },
+  food: {
+    popular: ["#food","#foodie","#foodporn","#instafood","#yummy","#delicious","#foodphotography","#cooking","#homemade","#foodstagram"],
+    medium: ["#foodblogger","#healthyfood","#chef","#recipe","#dinner","#lunch","#breakfast","#baking","#vegan","#pasta"],
+    niche: ["#mealprep","#farmtotable","#sourdough","#italianfood","#streetfood","#plantbased","#glutenfree","#fermentation","#seasonalcooking","#foodstyling"]
+  },
+  fashion: {
+    popular: ["#fashion","#style","#ootd","#fashionblogger","#love","#instafashion","#fashionista","#outfit","#beauty","#shopping"],
+    medium: ["#streetstyle","#fashionstyle","#lookoftheday","#outfitoftheday","#whatiwore","#fashioninspo","#styleblogger","#fashionable","#mensfashion","#womenswear"],
+    niche: ["#sustainablefashion","#slowfashion","#thrifted","#vintagefashion","#capsulewardrobe","#minimaliststyle","#ethicalfashion","#secondhand","#upcycledfashion","#consciousfashion"]
+  },
+  photography: {
+    popular: ["#photography","#photooftheday","#photo","#instagood","#nature","#picoftheday","#beautiful","#art","#instagram","#photographer"],
+    medium: ["#portrait","#landscape","#streetphotography","#travelphotography","#naturephotography","#photographylovers","#canon","#sony","#lightroom","#goldenhour"],
+    niche: ["#minimalphoto","#moodygrams","#35mm","#filmphotography","#portraitphotography","#urbanphotography","#bnw","#documentaryphotography","#photowalk","#lensculture"]
+  },
+  marketing: {
+    popular: ["#marketing","#digitalmarketing","#socialmedia","#business","#entrepreneur","#branding","#marketingtips","#startup","#contentmarketing","#onlinebusiness"],
+    medium: ["#socialmediamarketing","#marketingstrategy","#growthhacking","#seo","#emailmarketing","#contentcreator","#personalbranding","#smallbusiness","#ecommerce","#b2b"],
+    niche: ["#tiktokmarketing","#ugccreator","#reelsmarketing","#affiliatemarketing","#copywriting","#funnelbuilding","#leadgeneration","#conversionrate","#influencermarketing","#communitybuilding"]
+  }
+};
+
+// Generic fallback
+const GENERIC = {
+  popular: ["#instagood","#photooftheday","#love","#beautiful","#happy","#trending","#viral","#explore","#reels","#fyp"],
+  medium: ["#daily","#lifestyle","#inspiration","#motivation","#creative","#content","#creator","#community","#goals","#mindset"],
+  niche: ["#microinfluencer","#contentcreation","#growyourbrand","#engagementtips","#algorithmsecrets","#nichecontent","#authenticity","#consistencyiskey","#smallcreator","#buildyourbrand"]
+};
+
+let currentPlatform = "instagram";
+let allTags = [];
+
+function selectPlatform(btn) {
+  document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentPlatform = btn.dataset.platform;
+}
+
+function generate() {
+  const topic = document.getElementById("topicInput").value.trim().toLowerCase();
+  if (!topic) return;
+
+  // Find matching DB or use generic + topic-based
+  let data = null;
+  for (const key of Object.keys(HASHTAG_DB)) {
+    if (topic.includes(key) || key.includes(topic)) { data = HASHTAG_DB[key]; break; }
+  }
+  if (!data) {
+    data = {
+      popular: GENERIC.popular.map((t, i) => i < 3 ? `#${topic.replace(/\s+/g, "")}` : t),
+      medium: GENERIC.medium.map((t, i) => i < 2 ? `#${topic.replace(/\s+/g, "")}${["tips","daily","life","lover","vibes"][i]}` : t),
+      niche: GENERIC.niche
+    };
+    data.popular[0] = `#${topic.replace(/\s+/g, "")}`;
+    data.popular[1] = `#${topic.replace(/\s+/g, "")}life`;
+    data.popular[2] = `#${topic.replace(/\s+/g, "")}lover`;
+  }
+
+  allTags = [...data.popular, ...data.medium, ...data.niche];
+  const totalChars = allTags.join(" ").length;
+
+  document.getElementById("statsBar").innerHTML = `
+    <div class="stat"><div class="num">${allTags.length}</div><div class="lbl">Hashtags</div></div>
+    <div class="stat"><div class="num">${totalChars}</div><div class="lbl">Characters</div></div>
+    <div class="stat"><div class="num">${data.popular.length}</div><div class="lbl">Popular</div></div>
+    <div class="stat"><div class="num">${data.niche.length}</div><div class="lbl">Niche</div></div>`;
+
+  document.getElementById("hashGroups").innerHTML = `
+    ${renderGroup("🔥 Popular", "High competition — Use 3-5 per post", data.popular, "pop", "#ef4444")}
+    ${renderGroup("⚡ Medium", "Balanced reach — Use 8-10 per post", data.medium, "med", "#fbbf24")}
+    ${renderGroup("💎 Niche", "Low competition, targeted — Use 5-8 per post", data.niche, "niche", "#34d399")}`;
+
+  document.getElementById("tip").innerHTML = `<strong>💡 Pro tip for ${currentPlatform}:</strong> ${getTip()}`;
+  document.getElementById("results").classList.add("show");
+  document.getElementById("btnCopyAll").className = "btn-copy-all";
+  document.getElementById("btnCopyAll").textContent = "📋 Copy All Hashtags";
+}
+
+function renderGroup(title, subtitle, tags, cls, color) {
+  const id = "group-" + cls;
+  return `<div class="group"><div class="group-header"><div class="group-title"><div class="dot" style="background:${color}"></div>${title} <span class="group-badge" style="background:${color}18;color:${color}">${tags.length} tags</span></div><button class="btn-copy" id="btn-${id}" onclick="copyGroup('${id}',this)">Copy</button></div><div class="tags" id="${id}">${tags.map(t => `<span class="tag ${cls}" onclick="this.classList.toggle('selected')">${t}</span>`).join("")}</div></div>`;
+}
+
+function copyGroup(id, btn) {
+  const tags = Array.from(document.getElementById(id).children).map(t => t.textContent).join(" ");
+  navigator.clipboard.writeText(tags).then(() => {
+    btn.textContent = "✓ Copied!"; btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+
+function copyAll() {
+  const text = allTags.join(" ");
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById("btnCopyAll");
+    btn.textContent = "✓ Copied All!"; btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "📋 Copy All Hashtags"; btn.classList.remove("copied"); }, 2500);
+  });
+}
+
+function getTip() {
+  const tips = {
+    instagram: "Use 20-30 hashtags per post. Mix popular (3-5), medium (10-12), and niche (8-10) for the best reach. Put them in the first comment to keep your caption clean.",
+    tiktok: "Use 3-5 hashtags max on TikTok. Focus on trending and niche tags. Always include #fyp and one topic-specific tag.",
+    twitter: "Use 1-3 hashtags per tweet. More than that reduces engagement. Focus on trending and conversation-based tags.",
+    youtube: "Use 5-8 tags in your video settings. Focus on specific, search-friendly terms rather than broad hashtags."
+  };
+  return tips[currentPlatform];
+}
+</script>
+</body>
+</html>
